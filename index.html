@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FCE Listening Test 2</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#74ebd5,#ACB6E5);
+    margin:0;
+}
+.container{
+    max-width:900px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+}
+h2{text-align:center}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    background:#3498db;
+    color:white;
+    cursor:pointer;
+    margin-top:10px;
+}
+button:hover{background:#2980b9}
+
+.hidden{display:none}
+
+.question{
+    margin-bottom:15px;
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.correct{color:green}
+.wrong{color:red}
+
+table{
+    width:100%;
+    border-collapse: collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+    <h2>FCE Listening Test 2 - Part 1,2</h2>
+    <input id="name" placeholder="Họ tên"><br><br>
+    <input id="class" placeholder="Lớp"><br><br>
+    <button onclick="start()">Bắt đầu</button>
+</div>
+
+<div class="container hidden" id="quizScreen">
+    <h2>Bài trắc nghiệm</h2>
+    <div id="quiz"></div>
+    <button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container hidden" id="resultScreen">
+    <h2>Kết quả</h2>
+    <div id="result"></div>
+    <button onclick="location.reload()">Làm lại</button>
+    <button onclick="clearTable()">Xóa bảng</button>
+
+    <h3>Bảng tổng hợp</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Họ tên</th>
+                <th>Lớp</th>
+                <th>Đúng</th>
+                <th>Điểm</th>
+                <th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody id="table"></tbody>
+    </table>
+</div>
+
+<script>
+const words = [
+"quite frankly","hardly worth","mend","be sure","cost a lot","take to","waste time",
+"afraid","alternative","replace","in stock","check","rather","see what we can do",
+"be stuck","tunnel","make it in time","appreciate","pick up","go ahead","snack bar",
+"confirm","judge","believe in","unlikely","pity","brave","challenging","apparent",
+"flood","rail link","neighbouring","sympathy","crop","extreme weather","rural life",
+"cope with","save up","wage","appeal to","kid","windscreen","nothing’s changed",
+"let someone know","arrange for","exhibition","gallery","ideally","ceiling",
+"landlord","plus","afford","device","virtual keyboard","get on one’s nerves",
+"upgrade","memory","apart from that","mooncake","popular","community",
+"western societies","appear","centuries ago","extremely","actually","taste",
+"visit","enjoy","since then","as far apart as","pleasantly surprised","appearance",
+"ingredient","flavour","traditional","be filled with","dried fruit","seed",
+"stand out","nut","quite sweet","variety","be keen on","accompany",
+"drink lots of","rather than","fortunate enough","celebrate","annual event",
+"take place","last autumn","learn","stay with","notice","upper surface",
+"be about to","point out","baker","bring together","assume","few did",
+"prepare","supermarket","gift-wrapped","relative","in the case of",
+"employer","originally","further up the coast","differ","elsewhere",
+"salty","on account of","locally-produced","fascinate","history",
+"revolution","pass on","one another","code","slice","join",
+"complete","calendar","evidence","legend","presumably"
+];
+
+const meanings = [
+"thành thật mà nói","hầu như không đáng","sửa chữa","chắc chắn","tốn nhiều tiền",
+"thích","lãng phí thời gian","sợ","lựa chọn khác","thay thế","còn hàng","kiểm tra",
+"khá là","xem chúng tôi có thể làm gì","bị kẹt","đường hầm","đến kịp",
+"đánh giá cao","đón","cứ tiếp tục","quầy ăn nhẹ","xác nhận","đánh giá",
+"tin vào","không có khả năng","đáng tiếc","dũng cảm","thử thách",
+"rõ ràng","lũ lụt","đường sắt","lân cận","thông cảm","mùa màng",
+"thời tiết cực đoan","cuộc sống nông thôn","đối phó","tiết kiệm",
+"tiền lương","hấp dẫn","trẻ em","kính chắn gió","không có gì thay đổi",
+"cho biết","sắp xếp","triển lãm","phòng trưng bày","lý tưởng",
+"trần nhà","chủ nhà","thêm","có khả năng chi trả","thiết bị",
+"bàn phím ảo","làm phiền","nâng cấp","bộ nhớ","ngoài ra",
+"bánh trung thu","phổ biến","cộng đồng","xã hội phương Tây",
+"xuất hiện","nhiều thế kỷ trước","cực kỳ","thực sự","nếm",
+"thăm","thưởng thức","kể từ đó","cách xa","ngạc nhiên dễ chịu",
+"diện mạo","thành phần","hương vị","truyền thống","được lấp đầy",
+"trái cây khô","hạt","nổi bật","hạt","khá ngọt","đa dạng",
+"thích","đi cùng","uống nhiều","thay vì","may mắn",
+"kỷ niệm","sự kiện hàng năm","diễn ra","mùa thu trước",
+"học","ở cùng","chú ý","bề mặt trên","sắp",
+"chỉ ra","thợ làm bánh","kết hợp","cho rằng","ít người",
+"chuẩn bị","siêu thị","gói quà","họ hàng","trong trường hợp",
+"nhà tuyển dụng","ban đầu","xa hơn dọc bờ biển","khác",
+"ở nơi khác","mặn","do","sản xuất địa phương",
+"làm say mê","lịch sử","cách mạng","truyền đạt",
+"lẫn nhau","mã","lát","tham gia","hoàn thành",
+"lịch","bằng chứng","truyền thuyết","có lẽ"
+];
+
+let quizHTML = "";
+words.forEach((word,i)=>{
+    let correct = meanings[i];
+    let options = [correct];
+
+    while(options.length<4){
+        let rand = meanings[Math.floor(Math.random()*meanings.length)];
+        if(!options.includes(rand)) options.push(rand);
+    }
+
+    options.sort(()=>Math.random()-0.5);
+
+    quizHTML += `<div class="question">
+        <b>${i+1}. ${word}</b><br>
+        ${options.map((opt,j)=>
+            `<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label><br>`
+        ).join("")}
+    </div>`;
+});
+
+document.getElementById("quiz").innerHTML = quizHTML;
+
+function start(){
+    if(!name.value || !class.value){
+        alert("Nhập đủ thông tin!");
+        return;
+    }
+    startScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+}
+
+function submitQuiz(){
+    let correctCount = 0;
+    let output = "";
+
+    words.forEach((w,i)=>{
+        let selected = document.querySelector(`input[name=q${i}]:checked`);
+        let ans = selected ? selected.value : "";
+
+        if(ans === meanings[i]){
+            correctCount++;
+            output += `<p class="correct">${i+1}. Đúng</p>`;
+        } else {
+            output += `<p class="wrong">${i+1}. Sai (${meanings[i]})</p>`;
+        }
+    });
+
+    let score = (correctCount/words.length*10).toFixed(2);
+
+    result.innerHTML = `
+        <h3>Đúng: ${correctCount}/${words.length}</h3>
+        <h3>Điểm: ${score}</h3>
+        ${output}
+    `;
+
+    saveResult(correctCount,score);
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data = JSON.parse(localStorage.getItem("results")||"[]");
+    data.push({
+        name: name.value,
+        class: class.value,
+        correct,
+        score,
+        time: new Date().toLocaleString()
+    });
+    localStorage.setItem("results",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data = JSON.parse(localStorage.getItem("results")||"[]");
+    table.innerHTML = data.map((d,i)=>`
+        <tr>
+            <td>${i+1}</td>
+            <td>${d.name}</td>
+            <td>${d.class}</td>
+            <td>${d.correct}</td>
+            <td>${d.score}</td>
+            <td>${d.time}</td>
+        </tr>
+    `).join("");
+}
+
+function clearTable(){
+    localStorage.removeItem("results");
+    loadTable();
+}
+</script>
+
+</body>
+</html>
